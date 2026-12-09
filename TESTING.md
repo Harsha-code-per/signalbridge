@@ -26,6 +26,10 @@
 | [HTTP](tests/server/app.test.ts)                              | Origin, content type, size, schema, the shared and per-client request budgets and the archive endpoint return the expected results.                                            |
 | [Browser](e2e/signalbridge.spec.ts)                           | Desktop and mobile exercise the full-viewport hero, keyboard navigation, the archived case, API error recovery, evidence selection, clipboard output and automated axe checks. |
 
+## Browser checks
+
+Playwright runs every spec on a desktop and a phone viewport: the user flows, `accessibility.spec.ts` (see [ACCESSIBILITY.md](ACCESSIBILITY.md)) and `hardening.spec.ts` (see [SECURITY.md](SECURITY.md)).
+
 ## Run the checks
 
 ```sh

@@ -133,6 +133,11 @@ p {
   font-weight: 600;
   text-decoration: none;
 }
+.site-header nav a:not(.header-cta) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .site-header nav a:hover {
   text-decoration: underline;
 }
