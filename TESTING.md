@@ -4,6 +4,10 @@
 
 `npm run check` runs the type check, strict lint, the unit and component suites with enforced coverage thresholds (lines 95%, branches 90%, functions 95%) and the production build. CI also runs Knip, the production dependency audit and the browser suite. Run `npm run test:coverage` for the current numbers instead of trusting a figure written here.
 
+## Live evidence
+
+[docs/evidence/live-check-baramulla.json](docs/evidence/live-check-baramulla.json) is the unedited response from the deployed app on December 9, 2026: real Gemini claim extraction and a real SACHET record, verified by the same code the tests exercise. `npm run smoke -- <url> --live` reproduces it.
+
 ## Coverage
 
 | Suite                                                         | What it proves                                                                                                                                                                 |

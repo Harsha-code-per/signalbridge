@@ -1,0 +1,34 @@
+{
+  "mode": "live",
+  "checkedAt": "2026-12-09T16:44:02.682Z",
+  "region": "Jammu and Kashmir",
+  "district": "Baramulla",
+  "model": "gemini-3.5-flash-lite",
+  "sourceStatus": "reachable",
+  "claims": [
+    {
+      "quote": "Avalanche advisory for Baramulla today",
+      "status": "supported",
+      "hazard": "Avalanche",
+      "date": "2026-12-09",
+      "evidence": {
+        "id": "IN-1796810711594011_11",
+        "sender": "Jammu-and-Kashmir-SDMA",
+        "issuedAt": "2026-12-09T10:11:09.000Z",
+        "url": "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796810711594011",
+        "startsAt": "2026-12-09T12:00:00.000Z",
+        "expiresAt": "2026-12-10T12:00:00.000Z",
+        "area": "Baramulla district of Jammu and Kashmir",
+        "event": "Avalanche",
+        "headline": "Avalanche with medium danger level is likely to occur above 2500 meters over Baramulla in next 24 hours.",
+        "severity": "Moderate",
+        "instruction": "Restrict movement to only carefully selected safer routes with extreme care. Evacuate from unprotected settlements near the avalanche path."
+      }
+    },
+    {
+      "quote": "all colleges in Baramulla are closed tomorrow",
+      "status": "unconfirmed",
+      "reason": "outside-scope"
+    }
+  ]
+}

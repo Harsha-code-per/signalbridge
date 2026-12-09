@@ -194,6 +194,12 @@ export function Results({ result, selected, select }: ResultsProps) {
           {formatReplayTime(result.checkedAt)}. For demonstration only.
         </p>
       )}
+      {result.sourceStatus !== 'reachable' && result.sourceStatus !== 'archive' && (
+        <p className="archive-notice" role="status">
+          <CircleAlert size={17} aria-hidden="true" /> The official source could only be partly
+          read, so no claim is confirmed. Open SACHET or try again.
+        </p>
+      )}
       <p className="result-summary" role="status">
         {count} of {result.claims.length} claims matched an official advisory.
       </p>

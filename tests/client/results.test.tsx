@@ -45,6 +45,12 @@ describe('Results', () => {
     expect(await screen.findByLabelText(/Copy this briefing manually/u)).toBeTruthy();
   });
 
+  it('warns when the official source could only be partly read', () => {
+    const partial = { ...replayExample(), mode: 'live' as const, sourceStatus: 'partial' as const };
+    render(<Results result={partial} selected={0} select={() => undefined} />);
+    expect(screen.getByText(/could only be partly read/u)).toBeTruthy();
+  });
+
   it('says so when no claims were found and offers no briefing', () => {
     const empty = { ...replayExample(), claims: [] };
     render(<Results result={empty} selected={0} select={() => undefined} />);

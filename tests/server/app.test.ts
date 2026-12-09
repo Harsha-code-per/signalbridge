@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/server/app.js';
 import type { Extractor } from '../../src/server/adapters/extraction.js';
@@ -126,5 +127,25 @@ describe('SignalBridge API', () => {
       expect((await from(`198.51.100.${i}, 203.0.113.7`)).ok).toBe(true);
     expect((await from('198.51.100.99, 203.0.113.7')).status).toBe(429);
     expect((await from('203.0.113.8')).ok).toBe(true);
+  });
+
+  it('serves the same content security policy as the static host configuration', async () => {
+    const hosting = JSON.parse(
+      readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'),
+    ) as {
+      headers: { headers: { key: string; value: string }[] }[];
+    };
+    const staticPolicy = hosting.headers
+      .flatMap((entry) => entry.headers)
+      .find((header) => header.key === 'Content-Security-Policy')?.value;
+    const { app } = setup();
+    const apiPolicy = (await app.request('/api/health')).headers.get('content-security-policy');
+    const directives = (policy: string | null | undefined) =>
+      (policy ?? '')
+        .split(';')
+        .map((directive) => directive.trim())
+        .filter(Boolean)
+        .sort();
+    expect(directives(apiPolicy)).toEqual(directives(staticPolicy));
   });
 });
