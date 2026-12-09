@@ -32,6 +32,7 @@ test('the full-screen landing opens the archived source check by keyboard', asyn
   await example.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Archived replay', { exact: true })).toBeVisible();
+  await expect(page).toHaveTitle('Check a message — SignalBridge');
   await expect(page.getByText('1 of 2 claims matched an official advisory.')).toBeVisible();
   await expect(
     page.getByText('Baramulla district of Jammu and Kashmir', { exact: true }),

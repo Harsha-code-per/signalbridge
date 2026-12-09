@@ -8,6 +8,7 @@ import { verifyClaim } from '../verification.js';
 const requestWindow = 60_000;
 const requestBudget = 12;
 const parallelBudget = 6;
+const clientBudget = 4;
 
 interface CheckDependencies {
   extractor: Extractor;
@@ -35,14 +36,18 @@ async function checkMessage(
   };
 }
 
-/** Share overlapping identical checks without retaining completed responses or message text. */
+/**
+ * Share overlapping identical checks without retaining completed responses or message text.
+ * New work is limited per client first, so one caller cannot spend the shared free-tier budget.
+ */
 export function createCheckService(dependencies: CheckDependencies) {
   const { clock } = dependencies;
   let windowStarted = clock();
   let requests = 0;
+  const perClient = new Map<string, number>();
   const pending = new Map<string, Promise<CheckResult>>();
 
-  return (input: CheckRequest, place: Place): Promise<CheckResult> | null => {
+  return (input: CheckRequest, place: Place, client = 'unknown'): Promise<CheckResult> | null => {
     const key = createHash('sha256')
       .update(JSON.stringify([place.district, input.message]))
       .digest('hex');
@@ -53,10 +58,15 @@ export function createCheckService(dependencies: CheckDependencies) {
     if (now - windowStarted >= requestWindow) {
       windowStarted = now;
       requests = 0;
+      perClient.clear();
     }
-    if (requests >= requestBudget || pending.size >= parallelBudget) return null;
+    const used = perClient.get(client) ?? 0;
+    if (used >= clientBudget || requests >= requestBudget || pending.size >= parallelBudget) {
+      return null;
+    }
 
     requests += 1;
+    perClient.set(client, used + 1);
     const work = checkMessage(input, place, now, dependencies).finally(() => pending.delete(key));
     pending.set(key, work);
     return work;

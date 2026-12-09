@@ -858,3 +858,20 @@ select {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media (forced-colors: active) {
+  .button,
+  .header-cta,
+  .claim-list button,
+  .source-link {
+    border: 1px solid ButtonText;
+  }
+
+  .claim-list button[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

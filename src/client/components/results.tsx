@@ -2,6 +2,7 @@ import { ArrowUpRight, Check, CircleAlert, CircleHelp, Clipboard, Radio } from '
 import { useState } from 'react';
 import type { CheckedClaim, CheckResult, UnconfirmedReason } from '../../shared/contracts.js';
 import { formatIndiaTime, formatReplayTime } from '../../shared/dates.js';
+import { briefing } from '../briefing.js';
 
 const reasons: Record<UnconfirmedReason, { title: string; description: string }> = {
   'outside-scope': {
@@ -36,27 +37,6 @@ const sachetPage = 'https://sachet.ndma.gov.in/';
 
 function statusLabel(claim: CheckedClaim): string {
   return claim.status === 'supported' ? 'Advisory found' : 'Unconfirmed';
-}
-
-function briefing(result: CheckResult): string {
-  const supported = result.claims.filter((claim) => claim.status === 'supported');
-  const archiveLabel =
-    result.mode === 'replay' ? 'Archived example — do not use as a current alert\n' : '';
-  const heading = `${archiveLabel}Weather advisory briefing • ${result.district}, ${result.region}`;
-  const entries = supported.map(({ evidence }) =>
-    [
-      evidence.headline,
-      `Validity (IST): ${formatIndiaTime(evidence.startsAt)} to ${formatIndiaTime(evidence.expiresAt)}`,
-      evidence.instruction ? `Official instruction: ${evidence.instruction}` : '',
-      `Official record: ${evidence.url}`,
-    ]
-      .filter(Boolean)
-      .join('\n'),
-  );
-  const omitted = result.claims.length - supported.length;
-  return [heading, ...entries, omitted ? `${String(omitted)} unconfirmed claim(s) omitted.` : '']
-    .filter(Boolean)
-    .join('\n\n');
 }
 
 function CopyBriefing({ result }: { result: CheckResult }) {

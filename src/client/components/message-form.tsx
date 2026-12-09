@@ -83,14 +83,14 @@ export function MessageForm(props: MessageFormProps) {
           maxLength={MAX_MESSAGE_LENGTH}
           required
           disabled={checking}
-          aria-describedby="message-help"
+          aria-describedby="message-help message-count"
           onChange={(event) => {
             props.onMessage(event.target.value);
           }}
         />
         <div className="field-help">
           <span id="message-help">Remove names and phone numbers before checking.</span>
-          <span>
+          <span id="message-count">
             {message.length}/{MAX_MESSAGE_LENGTH}
           </span>
         </div>

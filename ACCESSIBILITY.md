@@ -11,7 +11,7 @@
 
 ## Form and evidence
 
-Form labels name the message field and district selector. Relevant help stays next to the inputs. Loading and results use status announcements. Failures use an alert message. The evidence selector exposes its pressed state, and each verdict has a text label. Links that open a new tab say so to screen readers. The briefing provides a selectable text fallback when clipboard access fails.
+Form labels name the message field and district selector. Relevant help stays next to the inputs. Loading and results use status announcements. Failures use an alert message. The evidence selector exposes its pressed state, and each verdict has a text label. Each page sets its own document title, and the character counter is part of the message field's description. Links that open a new tab say so to screen readers. Forced-colors mode keeps button borders and focus outlines visible. The briefing provides a selectable text fallback when clipboard access fails.
 
 [Results and clipboard](src/client/components/results.tsx)
 

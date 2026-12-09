@@ -15,7 +15,7 @@
 
 The Gemini credential stays in the server environment. The production key is restricted to the Gemini API and belongs to a billing-disabled project. The app sends message text to Gemini for extraction and keeps no database or completed-message cache. People should remove personal details before checking a forward.
 
-A process-local rate and concurrency budget limits new inference work. Identical overlapping requests share one operation. The shared source cache stores public CAP records. Runtime diagnostics record error categories, status codes and counts. The application excludes forwarded text, provider response bodies and credentials from those logs. [Check service](src/server/features/check-message.ts) · [Logger](src/server/lib/logger.ts)
+A process-local budget limits new inference work: four checks per client per minute (the client is the last `X-Forwarded-For` hop the platform proxy adds), twelve in total, and six running at once. One caller therefore cannot spend the shared free-tier quota. Identical overlapping requests share one operation. The shared source cache stores public CAP records. Runtime diagnostics record error categories, status codes and counts. The application excludes forwarded text, provider response bodies and credentials from those logs. [Check service](src/server/features/check-message.ts) · [Logger](src/server/lib/logger.ts)
 
 ## Reporting a vulnerability
 

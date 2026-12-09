@@ -59,6 +59,12 @@ function isCrossSite(context: Context): boolean {
   );
 }
 
+/** The caller as seen by the platform proxy: the last X-Forwarded-For hop, which the client cannot forge. */
+function clientAddress(context: Context): string {
+  const hops = context.req.header('x-forwarded-for')?.split(',') ?? [];
+  return hops.map((hop) => hop.trim()).findLast(Boolean) ?? 'unknown';
+}
+
 function isJson(context: Context): boolean {
   const type = context.req.header('content-type')?.split(';')[0]?.trim().toLowerCase();
   return type === 'application/json';
@@ -126,7 +132,7 @@ function checkHandler(check: CheckService | null) {
         HTTP.serviceUnavailable,
       );
     }
-    const work = check(screened.input, screened.place);
+    const work = check(screened.input, screened.place, clientAddress(context));
     if (!work) {
       context.header('Retry-After', busyRetrySeconds);
       return context.json(

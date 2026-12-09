@@ -3,10 +3,12 @@ import { CheckPlaceholder } from '../components/check-placeholder.js';
 import { MessageForm } from '../components/message-form.js';
 import { Results } from '../components/results.js';
 import { useCheck } from '../hooks/use-check.js';
+import { usePageTitle } from '../hooks/use-page-title.js';
 
 /** The /check page: paste a forward, pick a district, read the evidence. */
 export function Workspace() {
   const wantsExample = new URLSearchParams(window.location.search).has('example');
+  usePageTitle('Check a message — SignalBridge');
   const check = useCheck(wantsExample);
   const { state, selected } = check;
   const checking = state.status === 'checking';

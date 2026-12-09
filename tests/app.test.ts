@@ -105,15 +105,26 @@ describe('SignalBridge API', () => {
     });
   });
 
-  it('stops submissions at the request budget and reopens in the next window', async () => {
+  it('stops submissions at the shared budget and reopens in the next window', async () => {
     let clock = now;
     const { app, extract } = setup(() => clock);
-    for (let i = 0; i < 12; i += 1) expect((await post(app)).ok).toBe(true);
-    const denied = await post(app);
+    const from = (client: string) =>
+      post(app, JSON.stringify(inputs), { 'X-Forwarded-For': client });
+    for (let i = 0; i < 12; i += 1) expect((await from(`10.0.0.${i % 3}`)).ok).toBe(true);
+    const denied = await from('10.0.0.9');
     expect(denied.status).toBe(429);
     expect(denied.headers.get('retry-after')).toBe('30');
     expect(extract).toHaveBeenCalledTimes(12);
     clock += 60_000;
-    expect((await post(app)).ok).toBe(true);
+    expect((await from('10.0.0.9')).ok).toBe(true);
+  });
+
+  it('limits one client to its own share, identified by the last forwarded hop', async () => {
+    const { app } = setup();
+    const from = (hops: string) => post(app, JSON.stringify(inputs), { 'X-Forwarded-For': hops });
+    for (let i = 0; i < 4; i += 1)
+      expect((await from(`198.51.100.${i}, 203.0.113.7`)).ok).toBe(true);
+    expect((await from('198.51.100.99, 203.0.113.7')).status).toBe(429);
+    expect((await from('203.0.113.8')).ok).toBe(true);
   });
 });

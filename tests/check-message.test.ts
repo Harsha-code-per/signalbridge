@@ -45,11 +45,27 @@ it('keeps distinct messages separate and denies new work at the concurrency limi
     clock: () => now,
   });
   const active = Array.from({ length: 6 }, (_, index) =>
-    check({ ...input, message: input.message + index }, place),
+    check({ ...input, message: input.message + index }, place, `client-${index}`),
   );
-  expect(check(input, place)).toBeNull();
+  expect(check(input, place, 'client-new')).toBeNull();
   expect(extract).toHaveBeenCalledTimes(6);
   upstream.resolve([]);
   await Promise.all(active);
   expect(await check(input, place)).toMatchObject({ claims: [] });
+});
+
+it('limits each client separately so one caller cannot spend the shared budget', async () => {
+  let time = now;
+  const check = createCheckService({
+    extractor: { model: 'gemini-test', extract: async () => [] },
+    source: async () => ({ state: 'reachable', notices: [] }),
+    clock: () => time,
+  });
+  const message = (index: number) => ({ ...input, message: `${input.message} ${index}` });
+  for (let index = 0; index < 4; index += 1) await check(message(index), place, 'client-a');
+  expect(check(message(4), place, 'client-a')).toBeNull();
+  expect(await check(message(4), place, 'client-b')).toMatchObject({ claims: [] });
+
+  time += 60_000;
+  expect(await check(message(5), place, 'client-a')).toMatchObject({ claims: [] });
 });
