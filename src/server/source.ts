@@ -1,4 +1,5 @@
 import type { Evidence } from '../shared/contracts.js';
+import { HTTP } from './http-status.js';
 import { warn } from './lib/logger.js';
 import { capLinks, currentNotices, feedUrl, parseCap } from './cap.js';
 
@@ -67,7 +68,8 @@ async function readAlert(fetcher: Fetch, url: string, signal: AbortSignal) {
   } catch (error) {
     const transient =
       error instanceof TypeError ||
-      (error instanceof SourceHttpError && (error.status >= 500 || error.status === 429));
+      (error instanceof SourceHttpError &&
+        (error.status >= 500 || error.status === HTTP.tooManyRequests));
     if (!transient || signal.aborted) throw error;
     body = await getText(fetcher, url, signal, maxAlertBytes);
   }

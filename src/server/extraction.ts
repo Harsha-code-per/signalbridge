@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import * as z from 'zod/mini';
 import { extractionSchema, type CheckRequest, type Claim } from '../shared/contracts.js';
 import { indiaDate } from '../shared/dates.js';
+import { HTTP } from './http-status.js';
 
 const modelDeadline = 12_000;
 
@@ -80,7 +81,12 @@ export function createExtractor(key: string, model: string): Extractor {
               attempts: 2,
               initialDelay: 0.35,
               maxDelay: 0.7,
-              httpStatusCodes: [500, 502, 503, 504],
+              httpStatusCodes: [
+                HTTP.internalError,
+                HTTP.badGateway,
+                HTTP.serviceUnavailable,
+                HTTP.gatewayTimeout,
+              ],
             },
           },
           abortSignal: AbortSignal.timeout(modelDeadline),
