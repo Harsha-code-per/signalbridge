@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     coverage: {
-      include: ['src/server/{app,extraction,cap,verification,source}.ts'],
+      include: ['src/server/{app,extraction,cap,verification,source,features/check-message}.ts'],
       reporter: ['text', 'lcov'],
       thresholds: { lines: 95, branches: 90, functions: 95, statements: 95 },
     },

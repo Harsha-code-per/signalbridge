@@ -78,14 +78,14 @@ npm audit --omit=dev
 npx knip
 ```
 
-| Review area                          | Evidence                                                                                                              |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Code quality and decision boundaries | [Engineering notes](docs/engineering.md), [typed model contract](src/shared/contracts.ts)                             |
-| Security and privacy                 | [HTTP boundary](src/server/app.ts), [CAP retrieval limits](src/server/source.ts), [boundary tests](tests/app.test.ts) |
-| Efficiency                           | [Public-source cache and concurrency limits](src/server/source.ts), [Vercel cache headers](vercel.json)               |
-| Testing                              | [Unit and API tests](tests), [desktop and mobile browser tests](e2e), [CI workflow](.github/workflows/ci.yml)         |
-| Accessibility                        | [Browser axe checks](e2e/signalbridge.spec.ts), [keyboard and motion styles](src/client/styles.css)                   |
-| Problem alignment                    | [Messy-input extraction](src/server/extraction.ts), [verified actions](src/server/verification.ts)                    |
+| Review area                          | Evidence                                                                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code quality and decision boundaries | [Engineering notes](docs/engineering.md), [typed model contract](src/shared/contracts.ts)                                                           |
+| Security and privacy                 | [HTTP boundary](src/server/app.ts), [CAP retrieval limits](src/server/source.ts), [boundary tests](tests/app.test.ts)                               |
+| Efficiency                           | [Shared in-flight requests](src/server/features/check-message.ts), [public-source cache](src/server/source.ts), [Vercel cache headers](vercel.json) |
+| Testing                              | [Unit and API tests](tests), [desktop and mobile browser tests](e2e), [CI workflow](.github/workflows/ci.yml)                                       |
+| Accessibility                        | [Browser axe checks](e2e/signalbridge.spec.ts), [keyboard and motion styles](src/client/styles.css)                                                 |
+| Problem alignment                    | [Messy-input extraction](src/server/extraction.ts), [verified actions](src/server/verification.ts)                                                  |
 
 ## Deploy
 

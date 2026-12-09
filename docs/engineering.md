@@ -10,7 +10,7 @@ The deterministic check receives model claims and already-parsed CAP records. It
 
 SACHET may return its listing as HTML or RSS. The fetcher extracts bounded numeric identifiers, reconstructs HTTPS links on the official domain, disables redirects, and validates each XML document. It rejects declarations for external entities and evaluates actual public CAP updates and cancellations. If retrieval is partial or unavailable, the verifier withholds confirmation. [CAP parser](../src/server/cap.ts) · [Source fetcher](../src/server/source.ts)
 
-Each server instance caches successful public alert lookups for one minute per supported district, with in-flight requests shared. Live Gemini calls and source retrieval run concurrently. A process-local rate and concurrency limit protect the free demo. The provider enforces project-wide quota across serverless instances. [HTTP boundary](../src/server/app.ts)
+Each server instance caches successful public alert lookups for one minute per supported district, with in-flight requests shared. Live Gemini calls and source retrieval run concurrently. Identical requests that overlap share a single provider call. Only a hash indexes pending work, and the entry is removed as soon as the check finishes. A process-local rate and concurrency limit protect the free demo. The provider enforces project-wide quota across serverless instances. [Check coordination](../src/server/features/check-message.ts)
 
 ## Security and privacy
 
