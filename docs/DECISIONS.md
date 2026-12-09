@@ -1,0 +1,14 @@
+# Decision records
+
+| Decision                                               | Reason                                                                                                                    | Consequence                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Support text forwards and a selected district          | Community groups already share weather updates in text, and a district supplies the location context the source requires. | The pilot can verify a focused flow with straightforward inputs.                                 |
+| Use schema-constrained Gemini extraction               | Informal forwards often combine a real advisory with a different kind of claim.                                           | The model extracts claims. The application rejects malformed, contradictory or ungrounded spans. |
+| Check independent CAP records                          | A model response cannot establish whether an official warning was published.                                              | The verifier checks source metadata and shows the official scope.                                |
+| Withhold a verdict on incomplete retrieval             | Missing records could include an update or cancellation.                                                                  | The interface presents an unconfirmed state and a direct link to SACHET.                         |
+| Share overlapping requests and cache public records    | Repeated checks can consume free quota and fetch the same sources.                                                        | Identical in-flight work shares a call. The public feed cache has a one-minute lifetime.         |
+| Keep a separately labeled archived example             | A reproducible example lets users learn the workflow when live alerts or free quota are unavailable.                      | The same verification logic runs using the archive timestamp and fixture.                        |
+| Use Vercel Hobby and a billing-disabled Gemini project | The public demo needs one site for browser assets and API calls under the free-tier constraint.                           | Application availability depends on host and model quotas.                                       |
+| Use the storm image as a full-screen landing hero      | The page introduces the weather-verification task, then directs visitors to check a forward or open the example.          | The photograph stays decorative and the detailed evidence interaction happens in the checker.    |
+
+[Architecture](ARCHITECTURE.md) · [Problem alignment](../PROBLEM_ALIGNMENT.md)

@@ -1,0 +1,20 @@
+# Accessibility
+
+## Navigation and presentation
+
+- Skip links allow keyboard users to reach the main content. The landing uses a heading, labeled hero region and real links for **Check a message** and **Try an example**.
+- Storm photography is decorative. The headline, links and summary remain HTML, with a dedicated scrim behind the copy.
+- Browser layouts adapt from phones to desktop. The checker stacks its form and evidence on small screens.
+- Controls use native link, button, select and textarea semantics. Visible focus is styled for both light surfaces and the dark hero.
+
+[Landing](src/client/landing.tsx) · [Styles](src/client/styles.css) · [Checker](src/client/workspace.tsx)
+
+## Form and evidence
+
+Form labels name the message field and district selector. Relevant help stays next to the inputs. Loading and results use status announcements. Failures use an alert message. The evidence selector exposes its pressed state, and each verdict has a text label. The briefing provides a selectable text fallback when clipboard access fails.
+
+[Results and clipboard](src/client/results.tsx)
+
+## Motion and automated checks
+
+The landing photograph is static. Reduced-motion preferences shorten the checker’s state transitions and loading animation. Playwright exercises the landing and archive on desktop Chrome and a Pixel 7 viewport. Axe checks WCAG A and AA rules through WCAG 2.2, and browser assertions check focus and horizontal overflow. [Browser suite](e2e/signalbridge.spec.ts)

@@ -2,9 +2,17 @@
 
 **Check before you share.** SignalBridge checks forwarded severe-weather claims against official NDMA alerts and gives coordinators a sourced briefing they can pass on.
 
-[Try SignalBridge](https://signalbridge-beta.vercel.app/) · [Open the replay](https://signalbridge-beta.vercel.app/check?example)
+[Open SignalBridge](https://signalbridge-beta.vercel.app/) · [Try the archived example](https://signalbridge-beta.vercel.app/check?example)
+
+[![CI](https://github.com/Harsha-code-per/signalbridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsha-code-per/signalbridge/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Harsha-code-per/signalbridge/actions/workflows/codeql.yml/badge.svg)](https://github.com/Harsha-code-per/signalbridge/actions/workflows/codeql.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Built for PromptWars × Macbease, **From Chaos to Action: The Gemini Life Bridge**.
+
+![SignalBridge landing page with the full-screen storm photograph and links to check a forward or try the archive](docs/images/landing.jpg)
+
+[How it works](#how-the-solution-works) · [Run locally](#run-and-verify) · [Evaluation map](#evaluation-map) · [License](#license)
 
 ## Chosen vertical
 
@@ -39,6 +47,8 @@ flowchart LR
 2. Select **Check live alerts**. Gemini extracts claims while the server retrieves the relevant SACHET records.
 3. Choose a claim to see its original wording and related evidence. When a qualifying advisory is available, **Copy briefing** includes its official link and validity window.
 4. **View example** opens an archived December 9, 2026 walkthrough. It uses an archived public advisory excerpt and pre-extracted sample claims. The same verifier runs at the replay timestamp. The replay and copied briefing both identify the archive.
+
+![Archived Baramulla example showing a supported avalanche advisory, the unconfirmed closure claim and the linked evidence](docs/images/evidence.jpg)
 
 | Endpoint           | Contract                                                                                                                           |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -78,14 +88,18 @@ npm audit --omit=dev
 npx knip
 ```
 
-| Review area                          | Evidence                                                                                                                                            |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Code quality and decision boundaries | [Engineering notes](docs/engineering.md), [typed model contract](src/shared/contracts.ts)                                                           |
-| Security and privacy                 | [HTTP boundary](src/server/app.ts), [CAP retrieval limits](src/server/source.ts), [boundary tests](tests/app.test.ts)                               |
-| Efficiency                           | [Shared in-flight requests](src/server/features/check-message.ts), [public-source cache](src/server/source.ts), [Vercel cache headers](vercel.json) |
-| Testing                              | [Unit and API tests](tests), [desktop and mobile browser tests](e2e), [CI workflow](.github/workflows/ci.yml)                                       |
-| Accessibility                        | [Browser axe checks](e2e/signalbridge.spec.ts), [keyboard and motion styles](src/client/styles.css)                                                 |
-| Problem alignment                    | [Messy-input extraction](src/server/extraction.ts), [verified actions](src/server/verification.ts)                                                  |
+## Evaluation map
+
+| Review area       | Detailed evidence                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| Code quality      | [Code quality](CODE_QUALITY.md), [architecture](docs/ARCHITECTURE.md), [decision records](docs/DECISIONS.md) |
+| Security          | [Security and privacy](SECURITY.md)                                                                          |
+| Efficiency        | [Efficiency](EFFICIENCY.md)                                                                                  |
+| Testing           | [Test matrix and commands](TESTING.md)                                                                       |
+| Accessibility     | [Accessibility](ACCESSIBILITY.md)                                                                            |
+| Problem alignment | [Requirement-by-requirement mapping](PROBLEM_ALIGNMENT.md)                                                   |
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## Deploy
 
@@ -97,3 +111,7 @@ Link this repository on Vercel using the detected Vite settings, add the billing
 - [Archived Baramulla advisory](https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=1796810711594011)
 - [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output)
 - [Storm artwork and font attribution](docs/artwork.md)
+
+## License
+
+The application and repository documentation are available under the [MIT License](LICENSE). The bundled fonts carry their own [SIL Open Font licenses](docs/artwork.md#artwork).

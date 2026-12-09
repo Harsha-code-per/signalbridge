@@ -10,9 +10,7 @@ async function accessibility(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
-test('landing preview is usable by keyboard and opens the archived source check', async ({
-  page,
-}) => {
+test('the full-screen landing opens the archived source check by keyboard', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -22,14 +20,17 @@ test('landing preview is usable by keyboard and opens the archived source check'
   await expect(page.getByRole('heading', { name: 'Check before you share.' })).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
-  const closure = page.getByRole('button', { name: 'All colleges are closed tomorrow' });
-  await closure.focus();
-  await page.keyboard.press('Enter');
-  await expect(closure).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Unconfirmed', { exact: true })).toBeVisible();
+  const hero = page.getByRole('region', { name: 'Check before you share.' });
+  const heroBounds = await hero.boundingBox();
+  expect(heroBounds?.y).toBe(0);
+  expect(heroBounds?.height).toBeGreaterThanOrEqual(page.viewportSize()?.height ?? 0);
+  await expect(hero.getByText('Severe weather verification', { exact: true })).toHaveCount(0);
+  await expect(hero.getByText('Archived example', { exact: true })).toHaveCount(0);
   await accessibility(page);
 
-  await page.getByRole('link', { name: 'Try an example' }).click();
+  const example = hero.getByRole('link', { name: 'Try an example' });
+  await example.focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByText('Archived replay', { exact: true })).toBeVisible();
   await expect(page.getByText('1 of 2 claims matched an official advisory.')).toBeVisible();
   await expect(
