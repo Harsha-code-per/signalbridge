@@ -1,0 +1,21 @@
+# Engineering notes
+
+## Claim extraction and verification
+
+The app requests structured Gemini output for each accepted live check, with one bounded retry for transient provider failures. The input schema, model response schema and browser response schema share the types in `src/shared/contracts.ts`. Gemini cannot call tools or choose a source URL. The app either validates the claim spans or returns a recoverable error. The preview is a labeled example with a fixed date. [Extraction](../src/server/extraction.ts)
+
+The deterministic check receives model claims and already-parsed CAP records. It has no database, network or model dependency. It requires the hazard, official area and Indian civil day to agree. The advisory also has to remain unexpired at the moment of the check. The evidence shows the full scope of the CAP record. [Verification](../src/server/verification.ts)
+
+## Source integrity and failure states
+
+SACHET may return its listing as HTML or RSS. The fetcher extracts bounded numeric identifiers, reconstructs HTTPS links on the official domain, disables redirects, and validates each XML document. It rejects declarations for external entities and evaluates actual public CAP updates and cancellations. If retrieval is partial or unavailable, the verifier withholds confirmation. [CAP parser](../src/server/cap.ts) · [Source fetcher](../src/server/source.ts)
+
+Each server instance caches successful public alert lookups for one minute per supported district, with in-flight requests shared. Live Gemini calls and source retrieval run concurrently. A process-local rate and concurrency limit protect the free demo. The provider enforces project-wide quota across serverless instances. [HTTP boundary](../src/server/app.ts)
+
+## Security and privacy
+
+Request bodies have a maximum streamed size and a strict schema. Requests originating from another site receive a 403 response. Production serves assets and the API with a restrictive content security policy. The API key is scoped to the Gemini API and kept in the hosting platform’s sensitive environment configuration. The app keeps no database of user messages. [API tests](../tests/app.test.ts) · [Vercel headers](../vercel.json)
+
+## Accessibility and verification
+
+The landing preview and claim evidence work with native keyboard controls. The workspace uses labeled inputs, visible focus, status announcements, and a readable manual-copy fallback. Reduced motion suppresses animations. Browser tests exercise the archived replay, request error recovery, copy behavior and axe at desktop and mobile viewport sizes. Unit tests cover official evidence selection, CAP cancellation, malformed model output and source failures. [Browser tests](../e2e/signalbridge.spec.ts) · [Test suites](../tests)

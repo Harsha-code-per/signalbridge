@@ -1,0 +1,119 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createApp } from '../src/server/app.js';
+import type { Extractor } from '../src/server/extraction.js';
+import type { SourceSnapshot } from '../src/server/source.js';
+import { advisory, notice, now } from './fixtures.js';
+
+const inputs = { message: `Forwarded: ${advisory.quote}`, district: 'Baramulla' };
+
+function setup(clock = () => now) {
+  const extract = vi.fn<Extractor['extract']>(async () => [advisory]);
+  const source = vi.fn<() => Promise<SourceSnapshot>>(async () => ({
+    state: 'reachable',
+    notices: [notice],
+  }));
+  const app = createApp({ extractor: { model: 'gemini-test', extract }, source, clock });
+  return { app, extract, source };
+}
+
+function post(
+  app: ReturnType<typeof createApp>,
+  data: string = JSON.stringify(inputs),
+  headers = {},
+) {
+  return app.request('/api/check', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: data,
+  });
+}
+
+describe('SignalBridge API', () => {
+  it('validates input and returns provenance from both injected live services', async () => {
+    const { app, extract, source } = setup();
+    const res = await post(app, JSON.stringify(inputs), { Origin: 'http://localhost' });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(await res.json()).toMatchObject({
+      mode: 'live',
+      model: 'gemini-test',
+      claims: [{ status: 'supported', evidence: notice }],
+    });
+    expect(extract).toHaveBeenCalledWith(inputs, now);
+    expect(source).toHaveBeenCalledExactlyOnceWith('Baramulla');
+  });
+
+  it('provides a labeled replay without using a model credential', async () => {
+    const { app, extract } = setup();
+    const res = await app.request('/api/example');
+    expect(await res.json()).toMatchObject({
+      mode: 'replay',
+      sourceStatus: 'archive',
+      model: null,
+      claims: [{ status: 'supported' }, { status: 'unconfirmed', reason: 'outside-scope' }],
+    });
+    expect(extract).not.toHaveBeenCalled();
+    expect((await app.request('/api/unknown')).status).toBe(404);
+  });
+
+  it.each([
+    ['{"invalid"', {}, 400],
+    [JSON.stringify({ ...inputs, district: 'Unknown' }), {}, 400],
+    [JSON.stringify({ ...inputs, url: 'https://unexpected.invalid' }), {}, 400],
+    [JSON.stringify(inputs), { Origin: 'https://unexpected.invalid' }, 403],
+    [JSON.stringify(inputs), { Origin: 'invalid' }, 403],
+    [JSON.stringify(inputs), { 'sec-fetch-site': 'cross-site' }, 403],
+    [JSON.stringify(inputs), { 'Content-Type': 'text/plain' }, 415],
+    ['X'.repeat(12_001), { 'Content-Length': '12001' }, 413],
+  ])('rejects invalid HTTP requests before calling the model', async (body, headers, status) => {
+    const { app, extract } = setup();
+    expect((await post(app, body, headers)).status).toBe(status);
+    expect(extract).not.toHaveBeenCalled();
+  });
+
+  it('keeps the replay available if free-tier inference is unconfigured', async () => {
+    const app = createApp({
+      extractor: null,
+      source: async () => ({ state: 'unavailable', notices: [] }),
+    });
+    expect(await (await app.request('/api/health')).json()).toEqual({
+      status: 'ok',
+      geminiConfigured: false,
+    });
+    expect((await post(app)).status).toBe(503);
+    expect((await app.request('/api/example')).ok).toBe(true);
+  });
+
+  it('does not return provider error details or produce a fictional result', async () => {
+    const { app, extract } = setup();
+    extract.mockRejectedValueOnce(new Error('internal secret'));
+    const res = await post(app);
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain('internal secret');
+    expect((await post(app)).status).toBe(200);
+  });
+
+  it('labels a provider quota error so users can open the replay', async () => {
+    const { app, extract } = setup();
+    extract.mockRejectedValueOnce(Object.assign(new Error('temporary quota'), { status: 429 }));
+    const response = await post(app);
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('60');
+    expect(await response.json()).toEqual({
+      error: 'Gemini reached its free-tier quota. Try later or open the archived example.',
+    });
+  });
+
+  it('stops submissions at the request budget and reopens in the next window', async () => {
+    let clock = now;
+    const { app, extract } = setup(() => clock);
+    for (let i = 0; i < 12; i += 1) expect((await post(app)).ok).toBe(true);
+    const denied = await post(app);
+    expect(denied.status).toBe(429);
+    expect(denied.headers.get('retry-after')).toBe('30');
+    expect(extract).toHaveBeenCalledTimes(12);
+    clock += 60_000;
+    expect((await post(app)).ok).toBe(true);
+  });
+});
