@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import type { CheckResult } from '../../shared/contracts.js';
 import { exampleDistrict, exampleMessage } from '../../shared/example.js';
-import { loadExample, runCheck } from '../check-api.js';
+import { failureMessage, loadExample, runCheck } from '../check-api.js';
 
 export type CheckState =
   | { status: 'idle' | 'checking' }
@@ -10,12 +10,6 @@ export type CheckState =
   | { status: 'complete'; result: CheckResult };
 
 const exampleFailure = 'The archived example could not load. Try opening it again.';
-const connectionFailure = 'The check took too long or lost its connection. Try again.';
-
-/** A server-supplied message is a plain Error; timeouts and network failures are not. */
-function describeFailure(error: unknown): string {
-  return error instanceof Error && error.name === 'Error' ? error.message : connectionFailure;
-}
 
 /** Form values and the check lifecycle for the workspace, including the archived example. */
 export function useCheck(wantsExample: boolean) {
@@ -52,7 +46,7 @@ export function useCheck(wantsExample: boolean) {
       const result = await runCheck({ message: message.trim(), district });
       setState({ status: 'complete', result });
     } catch (error) {
-      setState({ status: 'error', message: describeFailure(error) });
+      setState({ status: 'error', message: failureMessage(error) });
     }
   }
 

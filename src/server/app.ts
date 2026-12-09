@@ -5,11 +5,12 @@ import { secureHeaders } from 'hono/secure-headers';
 import { safeParse } from 'zod/mini';
 import { checkRequestSchema, type CheckRequest, type CheckResult } from '../shared/contracts.js';
 import { findPlace, type Place } from '../shared/districts.js';
-import type { Extractor } from './extraction.js';
+import type { Extractor } from './adapters/extraction.js';
+import type { Limits } from './config.js';
 import { HTTP } from './http-status.js';
 import { warn } from './lib/logger.js';
-import { replayExample } from './replay.js';
-import type { SourceSnapshot } from './source.js';
+import { replayExample } from './features/replay.js';
+import type { SourceSnapshot } from './adapters/source.js';
 import { createCheckService } from './features/check-message.js';
 
 const requestBytes = 12_000;
@@ -20,6 +21,7 @@ interface Dependencies {
   extractor: Extractor | null;
   source: (district: string) => Promise<SourceSnapshot>;
   clock?: () => number;
+  limits?: Limits;
 }
 
 function allowedOrigin(rawOrigin: string | undefined, requestUrl: string): boolean {
@@ -145,9 +147,11 @@ function checkHandler(check: CheckService | null) {
 }
 
 /** Register the public HTTP contract with bounded input, source and model boundaries. */
-export function createApp({ extractor, source, clock = Date.now }: Dependencies) {
+export function createApp({ extractor, source, clock = Date.now, limits }: Dependencies) {
   const app = new Hono();
-  const check = extractor ? createCheckService({ extractor, source, clock }) : null;
+  const check = extractor
+    ? createCheckService({ extractor, source, clock, ...(limits && { limits }) })
+    : null;
   app.use(
     '*',
     secureHeaders({

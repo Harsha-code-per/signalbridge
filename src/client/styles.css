@@ -875,3 +875,10 @@ select {
     outline: 3px solid Highlight;
   }
 }
+
+.crash {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding-block: 4rem;
+}

@@ -20,9 +20,9 @@ A hostel coordinator receives a forward claiming there is an avalanche advisory 
 
 | Brief requirement                  | Product behavior                                                                                                               | Implementation                                                                                                     |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Understand messy real-world input  | Paste a forward and select the district. Gemini extracts separate claims with exact message spans and date context.            | [Gemini extraction](src/server/extraction.ts)                                                                      |
+| Understand messy real-world input  | Paste a forward and select the district. Gemini extracts separate claims with exact message spans and date context.            | [Gemini extraction](src/server/adapters/extraction.ts)                                                             |
 | Produce structured output          | Inspect each claim’s source, official area, validity window and instructions. Copy the supported briefing.                     | [Response contract](src/shared/contracts.ts), [evidence UI](src/client/components/results.tsx)                     |
-| Verify before suggesting action    | An independent check matches the source’s hazard, district and date. Expired, unclear and unsupported claims stay unconfirmed. | [Verification](src/server/verification.ts), [CAP parser](src/server/cap.ts)                                        |
+| Verify before suggesting action    | An independent check matches the source’s hazard, district and date. Expired, unclear and unsupported claims stay unconfirmed. | [Verification](src/server/features/verification.ts), [CAP parser](src/server/adapters/cap.ts)                      |
 | Be accessible, secure and deployed | Keyboard-first form, responsive evidence, reduced motion, same-origin API and server-only free-tier Gemini credentials.        | [Browser tests](e2e/signalbridge.spec.ts), [HTTP boundary](src/server/app.ts), [Vercel configuration](vercel.json) |
 
 ## Approach and logic
@@ -78,7 +78,7 @@ npm run build
 npm start
 ```
 
-Set `GEMINI_API_KEY` in the local ignored `.env` to enable live extraction. The replay works without a key. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. The standalone Node server listens on `PORT`, default `8080`.
+Set `GEMINI_API_KEY` in the local ignored `.env` to enable live extraction. The replay works without a key. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite` and must be a Gemini model id. `CHECKS_PER_MINUTE`, `CHECKS_PER_CLIENT` and `PARALLEL_CHECKS` tune the rate budgets (defaults 12, 4 and 6). `npm run smoke -- <url>` probes a deployment. The standalone Node server listens on `PORT`, default `8080`.
 
 ```sh
 npm run check

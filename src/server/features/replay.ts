@@ -1,9 +1,9 @@
-import type { Claim, Evidence } from '../shared/contracts.js';
-import { exampleDistrict } from '../shared/example.js';
-import { findPlace } from '../shared/districts.js';
-import { capRoot } from './cap.js';
+import type { Claim, Evidence } from '../../shared/contracts.js';
+import { exampleDistrict } from '../../shared/example.js';
+import { findPlace } from '../../shared/districts.js';
+import { capRoot } from '../adapters/cap.js';
 import { verifyClaim } from './verification.js';
-import type { CheckResult } from '../shared/contracts.js';
+import type { CheckResult } from '../../shared/contracts.js';
 
 const replayTime = Date.parse('2026-12-09T14:00:00Z');
 const notice: Evidence = {

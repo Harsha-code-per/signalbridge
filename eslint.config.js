@@ -24,11 +24,11 @@ export default tseslint.config(
     plugins: { 'react-hooks': hooks },
     rules: hooks.configs.recommended.rules,
   },
-  { files: ['src/server/lib/logger.ts'], rules: { 'no-console': 'off' } },
+  { files: ['src/server/lib/logger.ts', 'scripts/**'], rules: { 'no-console': 'off' } },
   { files: ['*.js'], extends: [tseslint.configs.disableTypeChecked] },
   {
     // Tests inspect mock calls and stub async ports, which the strict type-aware rules reject.
-    files: ['tests/**', 'e2e/**', '*.config.ts'],
+    files: ['tests/**', 'e2e/**', 'scripts/**', '*.config.ts'],
     rules: {
       'max-lines-per-function': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',

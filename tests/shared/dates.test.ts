@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatIndiaTime, formatReplayTime, indiaDate } from '../src/shared/dates.js';
+import { formatIndiaTime, formatReplayTime, indiaDate } from '../../src/shared/dates.js';
 
 describe('India civil dates', () => {
   it('rolls over to the next day at 18:30 UTC, when it is midnight in India', () => {

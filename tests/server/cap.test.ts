@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { capLinks, currentNotices, parseCap } from '../src/server/cap.js';
-import { capHeader, capMessage, notice, now } from './fixtures.js';
+import { capLinks, currentNotices, parseCap } from '../../src/server/adapters/cap.js';
+import { capHeader, capMessage, notice, now } from '../fixtures.js';
 
 describe('CAP alert parsing', () => {
   it('takes the later of effective and onset, then preserves the source fields', () => {

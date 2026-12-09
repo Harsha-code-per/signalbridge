@@ -1,6 +1,17 @@
 import { checkResultSchema, type CheckRequest, type CheckResult } from '../shared/contracts.js';
 
 const checkTimeoutMs = 20_000;
+const connectionFailure = 'The check took too long or lost its connection. Try again.';
+
+/** A failure whose message was written for the user, so it is safe to show as it is. */
+class CheckApiError extends Error {
+  override name = 'CheckApiError';
+}
+
+/** The message to show for any failure; only a CheckApiError carries user-safe wording. */
+export function failureMessage(error: unknown): string {
+  return error instanceof CheckApiError ? error.message : connectionFailure;
+}
 
 async function readCheck(response: Response): Promise<CheckResult> {
   if (!response.ok) {
@@ -11,13 +22,14 @@ async function readCheck(response: Response): Promise<CheckResult> {
       'error' in payload &&
       typeof payload.error === 'string'
     ) {
-      throw new Error(payload.error);
+      throw new CheckApiError(payload.error);
     }
-    throw new Error('Could not finish the check. Try again.');
+    throw new CheckApiError('Could not finish the check. Try again.');
   }
   const data: unknown = await response.json();
   const result = checkResultSchema.safeParse(data);
-  if (!result.success) throw new Error('The check returned an unexpected result. Try again.');
+  if (!result.success)
+    throw new CheckApiError('The check returned an unexpected result. Try again.');
   return result.data;
 }
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadExample, runCheck } from '../src/client/check-api.js';
-import { replayExample } from '../src/server/replay.js';
+import { loadExample, runCheck } from '../../src/client/check-api.js';
+import { replayExample } from '../../src/server/features/replay.js';
 
 function respond(body: unknown, status = 200) {
   vi.stubGlobal(

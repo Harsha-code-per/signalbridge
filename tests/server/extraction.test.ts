@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createExtractor, parseExtraction } from '../src/server/extraction.js';
-import { advisory, now } from './fixtures.js';
+import { createExtractor, parseExtraction } from '../../src/server/adapters/extraction.js';
+import { advisory, now } from '../fixtures.js';
 
 const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
 

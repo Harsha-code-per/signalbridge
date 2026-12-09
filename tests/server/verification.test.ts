@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { findPlace } from '../src/shared/districts.js';
-import type { SourceSnapshot } from '../src/server/source.js';
-import { verifyClaim } from '../src/server/verification.js';
-import { advisory, notice, now } from './fixtures.js';
+import { findPlace } from '../../src/shared/districts.js';
+import type { SourceSnapshot } from '../../src/server/adapters/source.js';
+import { verifyClaim } from '../../src/server/features/verification.js';
+import { advisory, notice, now } from '../fixtures.js';
 
 const place = findPlace('Baramulla')!;
 const reachable: SourceSnapshot = { state: 'reachable', notices: [notice] };

@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import { SyntaxValidator } from 'fast-xml-validator';
-import type { Evidence } from '../shared/contracts.js';
+import type { Evidence } from '../../shared/contracts.js';
 
 const sachetHome = 'https://sachet.ndma.gov.in/';
 export const capRoot = new URL('cap_public_website/', sachetHome).href;

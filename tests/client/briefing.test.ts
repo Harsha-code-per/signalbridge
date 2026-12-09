@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { briefing } from '../src/client/briefing.js';
-import type { CheckResult } from '../src/shared/contracts.js';
-import { replayExample } from '../src/server/replay.js';
+import { briefing } from '../../src/client/briefing.js';
+import type { CheckResult } from '../../src/shared/contracts.js';
+import { replayExample } from '../../src/server/features/replay.js';
 
 function liveResult(instruction: string | null): CheckResult {
   const replay = replayExample();

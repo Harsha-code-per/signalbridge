@@ -1,31 +1,12 @@
-import type {
-  CheckedClaim,
-  Claim,
-  Evidence,
-  Hazard,
-  UnconfirmedReason,
-} from '../shared/contracts.js';
-import { indiaDate } from '../shared/dates.js';
-import { namesDistrict, type Place } from '../shared/districts.js';
-import type { SourceSnapshot } from './source.js';
-
-const names: Record<Hazard, RegExp> = {
-  Avalanche: /\bavalanche(?:s)?\b/iu,
-  'Heavy snow': /\bheavy snow(?:fall)?\b/iu,
-  'Heavy rain': /\bheavy rain(?:fall)?\b/iu,
-  Flood: /\b(?:flash |river |urban )?flood(?:ing|s)?\b/iu,
-  Thunderstorm: /\bthunderstorm(?:s)?\b/iu,
-  Lightning: /\blightning\b/iu,
-  'Dense fog': /\b(?:very )?dense fog\b/iu,
-  Heatwave: /\bheat\s?wave\b/iu,
-  'Cold wave': /\bcold\s?wave\b/iu,
-  Cyclone: /\bcyclon(?:e|ic storm)\b/iu,
-  'Strong wind': /\bstrong wind(?:s)?\b/iu,
-};
+import type { CheckedClaim, Claim, Evidence, UnconfirmedReason } from '../../shared/contracts.js';
+import { indiaDate } from '../../shared/dates.js';
+import { hazardPatterns, type Hazard } from '../../shared/hazards.js';
+import { namesDistrict, type Place } from '../../shared/districts.js';
+import type { SourceSnapshot } from '../adapters/source.js';
 
 function appliesTo(evidence: Evidence, place: Place, hazard: Hazard, date: string): boolean {
   return (
-    names[hazard].test(evidence.event) &&
+    hazardPatterns[hazard].test(evidence.event) &&
     namesDistrict(evidence.area, place.district) &&
     indiaDate(Date.parse(evidence.startsAt)) <= date &&
     indiaDate(Date.parse(evidence.expiresAt) - 1) >= date

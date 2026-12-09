@@ -18,7 +18,7 @@
 | CAP retrieval  | The check fetches up to 24 records, six at a time, under an eight-second source deadline. Successful public lookups can be reused for a minute. |
 | Latency        | Claim extraction and advisory retrieval start concurrently. Verification starts once the two results are available.                             |
 
-[Gemini request](src/server/extraction.ts) · [Request coordination](src/server/features/check-message.ts) · [CAP source](src/server/source.ts)
+[Gemini request](src/server/adapters/extraction.ts) · [Request coordination](src/server/features/check-message.ts) · [CAP source](src/server/adapters/source.ts)
 
 ## Measure the public build
 

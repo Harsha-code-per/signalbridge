@@ -1,8 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import * as z from 'zod/mini';
-import { extractionSchema, type CheckRequest, type Claim } from '../shared/contracts.js';
-import { indiaDate } from '../shared/dates.js';
-import { HTTP } from './http-status.js';
+import { extractionSchema, type CheckRequest, type Claim } from '../../shared/contracts.js';
+import { indiaDate } from '../../shared/dates.js';
+import { HTTP } from '../http-status.js';
 
 const modelDeadline = 12_000;
 

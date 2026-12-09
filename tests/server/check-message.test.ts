@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import { createCheckService } from '../src/server/features/check-message.js';
-import { findPlace } from '../src/shared/districts.js';
-import type { Claim } from '../src/shared/contracts.js';
-import { advisory, notice, now } from './fixtures.js';
+import { createCheckService } from '../../src/server/features/check-message.js';
+import { findPlace } from '../../src/shared/districts.js';
+import type { Claim } from '../../src/shared/contracts.js';
+import { advisory, notice, now } from '../fixtures.js';
 
 const place = findPlace('Baramulla')!;
 const input = { district: place.district, message: advisory.quote };

@@ -1,19 +1,18 @@
 import { createHash } from 'node:crypto';
 import type { CheckRequest, CheckResult } from '../../shared/contracts.js';
 import type { Place } from '../../shared/districts.js';
-import type { Extractor } from '../extraction.js';
-import type { SourceSnapshot } from '../source.js';
-import { verifyClaim } from '../verification.js';
+import type { Extractor } from '../adapters/extraction.js';
+import type { SourceSnapshot } from '../adapters/source.js';
+import { defaultLimits, type Limits } from '../config.js';
+import { verifyClaim } from './verification.js';
 
 const requestWindow = 60_000;
-const requestBudget = 12;
-const parallelBudget = 6;
-const clientBudget = 4;
 
 interface CheckDependencies {
   extractor: Extractor;
   source: (district: string) => Promise<SourceSnapshot>;
   clock: () => number;
+  limits?: Limits;
 }
 
 async function checkMessage(
@@ -41,7 +40,7 @@ async function checkMessage(
  * New work is limited per client first, so one caller cannot spend the shared free-tier budget.
  */
 export function createCheckService(dependencies: CheckDependencies) {
-  const { clock } = dependencies;
+  const { clock, limits = defaultLimits } = dependencies;
   let windowStarted = clock();
   let requests = 0;
   const perClient = new Map<string, number>();
@@ -61,7 +60,11 @@ export function createCheckService(dependencies: CheckDependencies) {
       perClient.clear();
     }
     const used = perClient.get(client) ?? 0;
-    if (used >= clientBudget || requests >= requestBudget || pending.size >= parallelBudget) {
+    if (
+      used >= limits.checksPerClient ||
+      requests >= limits.checksPerMinute ||
+      pending.size >= limits.parallelChecks
+    ) {
       return null;
     }
 

@@ -1,7 +1,7 @@
-import type { Evidence } from '../shared/contracts.js';
-import { namesDistrict } from '../shared/districts.js';
-import { HTTP } from './http-status.js';
-import { warn } from './lib/logger.js';
+import type { Evidence } from '../../shared/contracts.js';
+import { namesDistrict } from '../../shared/districts.js';
+import { HTTP } from '../http-status.js';
+import { warn } from '../lib/logger.js';
 import { capLinks, currentNotices, feedUrl, parseCap } from './cap.js';
 
 const refreshInterval = 60_000;

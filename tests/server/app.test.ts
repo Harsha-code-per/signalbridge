@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApp } from '../src/server/app.js';
-import type { Extractor } from '../src/server/extraction.js';
-import type { SourceSnapshot } from '../src/server/source.js';
-import { advisory, notice, now } from './fixtures.js';
+import { createApp } from '../../src/server/app.js';
+import type { Extractor } from '../../src/server/adapters/extraction.js';
+import type { SourceSnapshot } from '../../src/server/adapters/source.js';
+import { advisory, notice, now } from '../fixtures.js';
 
 const inputs = { message: `Forwarded: ${advisory.quote}`, district: 'Baramulla' };
 

@@ -1,23 +1,9 @@
 import * as z from 'zod/mini';
 import { findPlace } from './districts.js';
+import { hazards } from './hazards.js';
 
 export const MAX_MESSAGE_LENGTH = 1800;
 const MAX_CLAIMS = 6;
-
-/** Weather categories supported by the deterministic CAP comparison. */
-const hazards = [
-  'Avalanche',
-  'Heavy snow',
-  'Heavy rain',
-  'Flood',
-  'Thunderstorm',
-  'Lightning',
-  'Dense fog',
-  'Heatwave',
-  'Cold wave',
-  'Cyclone',
-  'Strong wind',
-] as const;
 
 const claimKinds = ['advisory', 'closure', 'incident', 'other'] as const;
 
@@ -45,7 +31,6 @@ export const extractionSchema = z.strictObject({
 });
 
 export type Claim = z.infer<typeof claimSchema>;
-export type Hazard = (typeof hazards)[number];
 
 /** Matched fields always come from the official CAP record. */
 const evidenceSchema = z.object({

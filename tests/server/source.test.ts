@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { feedUrl } from '../src/server/cap.js';
-import { createSachetSource } from '../src/server/source.js';
-import { capMessage, notice, now } from './fixtures.js';
+import { feedUrl } from '../../src/server/adapters/cap.js';
+import { createSachetSource } from '../../src/server/adapters/source.js';
+import { capMessage, notice, now } from '../fixtures.js';
 
 const listing = `<dd>Baramulla <a href="${notice.url}">Alert</a></dd>`;
 

@@ -9,7 +9,7 @@
 | Application to SACHET  | Numeric CAP identifiers form fixed HTTPS URLs on the official host. Retrieval rejects redirects and bounds response size, request count and time. The XML parser rejects entity and document-type declarations.                            |
 | Application to browser | The response schema constrains evidence URLs to the official CAP endpoint. Browser text is rendered through React. Production uses restrictive CSP, frame protection, content-type protection, permission limits and a no-referrer policy. |
 
-[HTTP and headers](src/server/app.ts) · [Model boundary](src/server/extraction.ts) · [CAP parser](src/server/cap.ts) · [Vercel configuration](vercel.json)
+[HTTP and headers](src/server/app.ts) · [Model boundary](src/server/adapters/extraction.ts) · [CAP parser](src/server/adapters/cap.ts) · [Vercel configuration](vercel.json)
 
 ## Credentials and data
 
