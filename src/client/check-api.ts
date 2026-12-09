@@ -1,5 +1,7 @@
 import { checkResultSchema, type CheckRequest, type CheckResult } from '../shared/contracts.js';
 
+const checkTimeoutMs = 20_000;
+
 async function readCheck(response: Response): Promise<CheckResult> {
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
@@ -24,7 +26,7 @@ export async function runCheck(input: CheckRequest): Promise<CheckResult> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(checkTimeoutMs),
   });
   return readCheck(response);
 }

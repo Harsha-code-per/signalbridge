@@ -40,8 +40,9 @@ export function SiteFooter() {
       <div className="site-width footer-inner">
         <Brand />
         <p>Weather alert verification for communities in India.</p>
-        <a href="https://sachet.ndma.gov.in/" target="_blank" rel="noreferrer">
-          NDMA SACHET <ArrowUpRight size={15} aria-hidden="true" />
+        <a href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener noreferrer">
+          NDMA SACHET <span className="sr-only">(opens in a new tab)</span>
+          <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </div>
     </footer>

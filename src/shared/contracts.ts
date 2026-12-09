@@ -48,55 +48,21 @@ export type Claim = z.infer<typeof claimSchema>;
 export type Hazard = (typeof hazards)[number];
 
 /** Matched fields always come from the official CAP record. */
-export interface Evidence {
-  id: string;
-  event: string;
-  headline: string;
-  area: string;
-  sender: string;
-  url: string;
-  issuedAt: string;
-  startsAt: string;
-  expiresAt: string;
-  severity: string;
-  instruction: string | null;
-}
-
-export type UnconfirmedReason =
-  | 'outside-scope'
-  | 'unclear-context'
-  | 'location-mismatch'
-  | 'no-current-match'
-  | 'expired'
-  | 'feed-unavailable';
-
-export type CheckedClaim =
-  | { quote: string; status: 'supported'; hazard: Hazard; date: string; evidence: Evidence }
-  | { quote: string; status: 'unconfirmed'; reason: UnconfirmedReason };
-
-export interface CheckResult {
-  mode: 'live' | 'replay';
-  checkedAt: string;
-  district: string;
-  region: string;
-  model: string | null;
-  sourceStatus: 'reachable' | 'partial' | 'unavailable' | 'archive';
-  claims: CheckedClaim[];
-}
-
-const evidenceSchema: z.ZodMiniType<Evidence> = z.object({
+const evidenceSchema = z.object({
   id: z.string(),
   event: z.string(),
   headline: z.string(),
   area: z.string(),
   sender: z.string(),
-  url: z.string().check(
-    z.refine((url) => {
-      return /^https:\/\/sachet\.ndma\.gov\.in\/cap_public_website\/FetchXMLFile\?identifier=\d{8,24}$/u.test(
-        url,
-      );
-    }),
-  ),
+  url: z
+    .string()
+    .check(
+      z.refine((url) =>
+        /^https:\/\/sachet\.ndma\.gov\.in\/cap_public_website\/FetchXMLFile\?identifier=\d{8,24}$/u.test(
+          url,
+        ),
+      ),
+    ),
   issuedAt: z.iso.datetime(),
   startsAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
@@ -104,35 +70,43 @@ const evidenceSchema: z.ZodMiniType<Evidence> = z.object({
   instruction: z.nullable(z.string()),
 });
 
+/** Why a claim stays unconfirmed. The client maps each reason to guidance. */
+const unconfirmedReasons = [
+  'outside-scope',
+  'unclear-context',
+  'location-mismatch',
+  'no-current-match',
+  'expired',
+  'feed-unavailable',
+] as const;
+
+const checkedClaimSchema = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('supported'),
+    quote: z.string(),
+    hazard: z.enum(hazards),
+    date: z.iso.date(),
+    evidence: evidenceSchema,
+  }),
+  z.object({
+    status: z.literal('unconfirmed'),
+    quote: z.string(),
+    reason: z.enum(unconfirmedReasons),
+  }),
+]);
+
 /** Validate the API response before displaying or copying source data. */
-export const checkResultSchema: z.ZodMiniType<CheckResult> = z.object({
+export const checkResultSchema = z.object({
   mode: z.enum(['live', 'replay']),
   checkedAt: z.iso.datetime(),
   district: z.string(),
   region: z.string(),
   model: z.nullable(z.string()),
   sourceStatus: z.enum(['reachable', 'partial', 'unavailable', 'archive']),
-  claims: z.array(
-    z.discriminatedUnion('status', [
-      z.object({
-        status: z.literal('supported'),
-        quote: z.string(),
-        hazard: z.enum(hazards),
-        date: z.iso.date(),
-        evidence: evidenceSchema,
-      }),
-      z.object({
-        status: z.literal('unconfirmed'),
-        quote: z.string(),
-        reason: z.enum([
-          'outside-scope',
-          'unclear-context',
-          'location-mismatch',
-          'no-current-match',
-          'expired',
-          'feed-unavailable',
-        ]),
-      }),
-    ]),
-  ),
+  claims: z.array(checkedClaimSchema),
 });
+
+export type Evidence = z.infer<typeof evidenceSchema>;
+export type UnconfirmedReason = (typeof unconfirmedReasons)[number];
+export type CheckedClaim = z.infer<typeof checkedClaimSchema>;
+export type CheckResult = z.infer<typeof checkResultSchema>;

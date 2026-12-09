@@ -57,7 +57,7 @@ export function parseExtraction(message: string, text: string): Claim[] {
 
 export interface Extractor {
   model: string;
-  extract(input: CheckRequest, now: number): Promise<Claim[]>;
+  extract: (input: CheckRequest, now: number) => Promise<Claim[]>;
 }
 
 /** Extract and validate live claims with Gemini, with one retry for transient provider errors. */

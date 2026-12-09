@@ -1,11 +1,12 @@
 import { createApp } from './app.js';
+import { loadConfig } from './config.js';
 import { createExtractor } from './extraction.js';
 import { createSachetSource } from './source.js';
 
-const key = process.env['GEMINI_API_KEY'];
-const model = process.env['GEMINI_MODEL'] || 'gemini-3.5-flash-lite';
+/** Configuration for this process, read once at startup. */
+export const config = loadConfig();
 
 export const app = createApp({
-  extractor: key ? createExtractor(key, model) : null,
+  extractor: config.geminiKey ? createExtractor(config.geminiKey, config.model) : null,
   source: createSachetSource(),
 });

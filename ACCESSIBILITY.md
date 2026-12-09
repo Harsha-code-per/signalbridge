@@ -7,13 +7,13 @@
 - Browser layouts adapt from phones to desktop. The checker stacks its form and evidence on small screens.
 - Controls use native link, button, select and textarea semantics. Visible focus is styled for both light surfaces and the dark hero.
 
-[Landing](src/client/landing.tsx) · [Styles](src/client/styles.css) · [Checker](src/client/workspace.tsx)
+[Landing](src/client/pages/landing.tsx) · [Styles](src/client/styles.css) · [Checker](src/client/pages/workspace.tsx)
 
 ## Form and evidence
 
-Form labels name the message field and district selector. Relevant help stays next to the inputs. Loading and results use status announcements. Failures use an alert message. The evidence selector exposes its pressed state, and each verdict has a text label. The briefing provides a selectable text fallback when clipboard access fails.
+Form labels name the message field and district selector. Relevant help stays next to the inputs. Loading and results use status announcements. Failures use an alert message. The evidence selector exposes its pressed state, and each verdict has a text label. Links that open a new tab say so to screen readers. The briefing provides a selectable text fallback when clipboard access fails.
 
-[Results and clipboard](src/client/results.tsx)
+[Results and clipboard](src/client/components/results.tsx)
 
 ## Motion and automated checks
 

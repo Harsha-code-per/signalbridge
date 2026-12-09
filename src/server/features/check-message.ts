@@ -11,7 +11,7 @@ const parallelBudget = 6;
 
 interface CheckDependencies {
   extractor: Extractor;
-  source(district: string): Promise<SourceSnapshot>;
+  source: (district: string) => Promise<SourceSnapshot>;
   clock: () => number;
 }
 

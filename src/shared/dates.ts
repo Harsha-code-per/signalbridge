@@ -7,12 +7,9 @@ const indiaDateFormat = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-/** The civil date in India, which anchors relative dates in forwarded text. */
+/** The civil date in India (YYYY-MM-DD), which anchors relative dates in forwarded text. */
 export function indiaDate(time: number): string {
-  const parts = Object.fromEntries(
-    indiaDateFormat.formatToParts(time).map(({ type, value }) => [type, value]),
-  );
-  return `${parts['year']}-${parts['month']}-${parts['day']}`;
+  return indiaDateFormat.format(time);
 }
 
 /** Format an official CAP timestamp consistently in the viewer and the briefing. */

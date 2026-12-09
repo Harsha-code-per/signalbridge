@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, CircleAlert, CircleHelp, Clipboard, Radio } from 'lucide-react';
 import { useState } from 'react';
-import type { CheckedClaim, CheckResult, UnconfirmedReason } from '../shared/contracts.js';
-import { formatIndiaTime, formatReplayTime } from '../shared/dates.js';
+import type { CheckedClaim, CheckResult, UnconfirmedReason } from '../../shared/contracts.js';
+import { formatIndiaTime, formatReplayTime } from '../../shared/dates.js';
 
 const reasons: Record<UnconfirmedReason, { title: string; description: string }> = {
   'outside-scope': {
@@ -54,7 +54,7 @@ function briefing(result: CheckResult): string {
       .join('\n'),
   );
   const omitted = result.claims.length - supported.length;
-  return [heading, ...entries, omitted ? `${omitted} unconfirmed claim(s) omitted.` : '']
+  return [heading, ...entries, omitted ? `${String(omitted)} unconfirmed claim(s) omitted.` : '']
     .filter(Boolean)
     .join('\n\n');
 }
@@ -96,8 +96,9 @@ function ClaimEvidence({ claim }: { claim: CheckedClaim }) {
           <CircleHelp size={20} aria-hidden="true" /> {reason.title}
         </h3>
         <p>{reason.description}</p>
-        <a className="source-link" href={sachetPage} target="_blank" rel="noreferrer">
-          Open SACHET <ArrowUpRight size={16} aria-hidden="true" />
+        <a className="source-link" href={sachetPage} target="_blank" rel="noopener noreferrer">
+          Open SACHET <span className="sr-only">(opens in a new tab)</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </div>
     );
@@ -138,37 +139,75 @@ function ClaimEvidence({ claim }: { claim: CheckedClaim }) {
           <p>{evidence.instruction}</p>
         </div>
       )}
-      <a className="source-link" href={evidence.url} target="_blank" rel="noreferrer">
-        View official record <ArrowUpRight size={16} aria-hidden="true" />
+      <a className="source-link" href={evidence.url} target="_blank" rel="noopener noreferrer">
+        View official record <span className="sr-only">(opens in a new tab)</span>
+        <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     </div>
   );
 }
 
-export function Results({
-  result,
-  selected,
-  select,
-}: {
-  result: CheckResult;
+function ResultHeading({ mode }: { mode: CheckResult['mode'] }) {
+  return (
+    <div className="panel-heading">
+      <div>
+        <p className="section-label">Source check</p>
+        <h2 id="result-title">Evidence</h2>
+      </div>
+      <span className={mode === 'replay' ? 'mode-label archive' : 'mode-label'}>
+        <Radio size={15} aria-hidden="true" />
+        {mode === 'replay' ? 'Archived replay' : 'Live check'}
+      </span>
+    </div>
+  );
+}
+
+interface ClaimListProps {
+  claims: CheckedClaim[];
   selected: number;
-  select(index: number): void;
-}) {
+  select: (index: number) => void;
+}
+
+function ClaimList({ claims, selected, select }: ClaimListProps) {
+  return (
+    <div className="claim-list" role="group" aria-label="Claims from the message">
+      {claims.map((claim, index) => (
+        <button
+          key={claim.quote}
+          type="button"
+          aria-pressed={index === selected}
+          onClick={() => {
+            select(index);
+          }}
+        >
+          <span
+            className={claim.status === 'supported' ? 'claim-icon supported' : 'claim-icon'}
+            aria-hidden="true"
+          >
+            {claim.status === 'supported' ? <Check size={15} /> : <CircleHelp size={15} />}
+          </span>
+          <span>
+            <strong>{statusLabel(claim)}</strong>
+            <span>{claim.quote}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+interface ResultsProps extends Omit<ClaimListProps, 'claims'> {
+  result: CheckResult;
+}
+
+/** The evidence panel: claim list, the selected claim's source, and the copyable briefing. */
+export function Results({ result, selected, select }: ResultsProps) {
   const active = result.claims[selected];
   const count = result.claims.filter((claim) => claim.status === 'supported').length;
 
   return (
     <section className="panel result-panel" aria-labelledby="result-title">
-      <div className="panel-heading">
-        <div>
-          <p className="section-label">Source check</p>
-          <h2 id="result-title">Evidence</h2>
-        </div>
-        <span className={result.mode === 'replay' ? 'mode-label archive' : 'mode-label'}>
-          <Radio size={15} aria-hidden="true" />
-          {result.mode === 'replay' ? 'Archived replay' : 'Live check'}
-        </span>
-      </div>
+      <ResultHeading mode={result.mode} />
       {result.mode === 'replay' && (
         <p className="archive-notice">
           <CircleAlert size={17} aria-hidden="true" /> Replayed as of{' '}
@@ -180,27 +219,7 @@ export function Results({
       </p>
       {result.claims.length ? (
         <>
-          <div className="claim-list" role="group" aria-label="Claims from the message">
-            {result.claims.map((claim, index) => (
-              <button
-                key={claim.quote}
-                type="button"
-                aria-pressed={index === selected}
-                onClick={() => select(index)}
-              >
-                <span
-                  className={claim.status === 'supported' ? 'claim-icon supported' : 'claim-icon'}
-                  aria-hidden="true"
-                >
-                  {claim.status === 'supported' ? <Check size={15} /> : <CircleHelp size={15} />}
-                </span>
-                <span>
-                  <strong>{statusLabel(claim)}</strong>
-                  <span>{claim.quote}</span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <ClaimList claims={result.claims} selected={selected} select={select} />
           <div aria-live="polite">{active && <ClaimEvidence claim={active} />}</div>
         </>
       ) : (

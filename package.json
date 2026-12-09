@@ -33,6 +33,7 @@
     "@google/genai": "^3.8.0",
     "@hono/node-server": "^2.1.11",
     "fast-xml-parser": "^5.12.1",
+    "fast-xml-validator": "^1.4.4",
     "hono": "^5.0.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",

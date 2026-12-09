@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Landing } from './landing.js';
-import { Workspace } from './workspace.js';
+import { Landing } from './pages/landing.js';
+import { Workspace } from './pages/workspace.js';
 import './styles.css';
 
 const root = document.getElementById('root');

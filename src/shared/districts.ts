@@ -65,3 +65,15 @@ export function findPlace(input: string): Place | undefined {
   }
   return undefined;
 }
+
+function normalize(value: string): string {
+  return value
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/** Whether text names the district as whole words, ignoring case and punctuation. */
+export function namesDistrict(text: string, district: string): boolean {
+  return ` ${normalize(text)} `.includes(` ${normalize(district)} `);
+}

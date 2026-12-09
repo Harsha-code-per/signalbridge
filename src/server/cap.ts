@@ -1,4 +1,5 @@
-import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import { XMLParser } from 'fast-xml-parser';
+import { SyntaxValidator } from 'fast-xml-validator';
 import type { Evidence } from '../shared/contracts.js';
 
 const sachetHome = 'https://sachet.ndma.gov.in/';
@@ -42,29 +43,40 @@ function instant(value: unknown): string | undefined {
   if (dateTime.test(input) && Number.isFinite(epoch)) return new Date(epoch).toISOString();
 }
 
-function parseNotice(
-  info: Record<string, unknown>,
-  base: Pick<Evidence, 'id' | 'sender' | 'issuedAt' | 'url'>,
-): Evidence[] {
-  const language = clean(info.language);
-  if (language && !/^en(?:-|$)/iu.test(language)) return [];
-  const effective = instant(info.effective) ?? base.issuedAt;
+type NoticeBase = Pick<Evidence, 'id' | 'sender' | 'issuedAt' | 'url'>;
+
+/** The effective window of an info block, or null when it is empty or inverted. */
+function noticeWindow(info: Record<string, unknown>, issuedAt: string) {
+  const effective = instant(info.effective) ?? issuedAt;
   const onset = instant(info.onset) ?? effective;
   const startsAt = effective > onset ? effective : onset;
   const expiresAt = instant(info.expires);
-  const area = objectList(info.area)
+  return expiresAt && expiresAt > startsAt ? { startsAt, expiresAt } : null;
+}
+
+function areaText(info: Record<string, unknown>): string {
+  return objectList(info.area)
     .map((item) => clean(item.areaDesc))
     .filter(Boolean)
     .join(' · ');
+}
+
+function isEnglish(info: Record<string, unknown>): boolean {
+  const language = clean(info.language);
+  return !language || /^en(?:-|$)/iu.test(language);
+}
+
+function parseNotice(info: Record<string, unknown>, base: NoticeBase): Evidence[] {
+  const window = noticeWindow(info, base.issuedAt);
+  const area = areaText(info);
   const event = clean(info.event);
   const headline = clean(info.headline);
-  if (!event || !headline || !area || !expiresAt || expiresAt <= startsAt) return [];
+  if (!isEnglish(info) || !window || !event || !headline || !area) return [];
 
   return [
     {
       ...base,
-      startsAt,
-      expiresAt,
+      ...window,
       area,
       event,
       headline,
@@ -83,26 +95,41 @@ function references(value: unknown): string[] {
     });
 }
 
-/** Parse public, actual CAP alerts and their update or cancellation references. */
-export function parseCap(xml: string, url: string): AlertRecord | null {
-  if (
-    !xml.includes(capNamespace) ||
-    /<!DOCTYPE|<!ENTITY/iu.test(xml) ||
-    XMLValidator.validate(xml) !== true
-  ) {
+/** Malformed XML is ordinary hostile or broken input, so it is reported as "not an alert". */
+function isWellFormed(xml: string): boolean {
+  try {
+    return SyntaxValidator.validate(xml);
+  } catch {
+    return false;
+  }
+}
+
+/** The single public, actual alert element of a CAP document, or null. */
+function readAlertElement(xml: string): Record<string, unknown> | null {
+  if (!xml.includes(capNamespace) || /<!DOCTYPE|<!ENTITY/iu.test(xml) || !isWellFormed(xml)) {
     return null;
   }
-  const document: unknown = xmlParser.parse(xml);
-  const alert = objectList(objectList(document)[0]?.alert)[0];
-  if (!alert || alert.status !== 'Actual' || alert.scope !== 'Public') return null;
+  const alert = objectList(objectList(xmlParser.parse(xml))[0]?.alert)[0];
+  return alert?.status === 'Actual' && alert.scope === 'Public' ? alert : null;
+}
+
+const messageTypes = ['Alert', 'Update', 'Cancel'] as const;
+type MessageType = (typeof messageTypes)[number];
+
+function messageType(value: unknown): MessageType | undefined {
+  return messageTypes.find((type) => type === value);
+}
+
+/** Parse public, actual CAP alerts and their update or cancellation references. */
+export function parseCap(xml: string, url: string): AlertRecord | null {
+  const alert = readAlertElement(xml);
+  if (!alert) return null;
 
   const id = clean(alert.identifier);
   const sender = clean(alert.sender);
   const issuedAt = instant(alert.sent);
-  const kind = alert.msgType;
-  if (!id || !sender || !issuedAt || (kind !== 'Alert' && kind !== 'Update' && kind !== 'Cancel')) {
-    return null;
-  }
+  const kind = messageType(alert.msgType);
+  if (!id || !sender || !issuedAt || !kind) return null;
 
   const supersedes = kind === 'Alert' ? [] : references(alert.references);
   const notices =
@@ -114,8 +141,8 @@ export function parseCap(xml: string, url: string): AlertRecord | null {
 
 /** Extract only identifiers from SACHET's HTML or RSS links and rebuild the official URLs. */
 export function capLinks(listing: string): string[] {
-  const identifiers = [...listing.matchAll(/FetchXMLFile\?identifier=(\d{8,24})(?!\d)/gu)].map(
-    (match) => match[1],
+  const identifiers = [...listing.matchAll(/FetchXMLFile\?identifier=(\d{8,24})(?!\d)/gu)].flatMap(
+    (match) => (match[1] ? [match[1]] : []),
   );
   return [...new Set(identifiers)].map(
     (id) => new URL(`FetchXMLFile?identifier=${id}`, capRoot).href,

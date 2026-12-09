@@ -1,11 +1,12 @@
 # Architecture
 
-| Boundary                                                 | Responsibility                                                                                           |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Browser](../src/client)                                 | Renders the landing page, message input, evidence and copyable briefing. Reads only the same-origin API. |
-| [HTTP](../src/server/app.ts)                             | Rejects invalid and cross-site requests, validates the payload, and maps errors to user-visible states.  |
-| [Check service](../src/server/features/check-message.ts) | Starts independent Gemini and SACHET requests, shares duplicate in-flight work and bounds usage.         |
-| [Verification](../src/server/verification.ts)            | Compares claims with official records and returns the evidence or an unconfirmed reason.                 |
+| Boundary                                                 | Responsibility                                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Browser](../src/client)                                 | Pages compose components; one hook owns the check lifecycle. Reads only the same-origin API.            |
+| [Configuration](../src/server/config.ts)                 | Reads and validates the environment once and hands plain values to the rest of the server.              |
+| [HTTP](../src/server/app.ts)                             | Rejects invalid and cross-site requests, validates the payload, and maps errors to user-visible states. |
+| [Check service](../src/server/features/check-message.ts) | Starts independent Gemini and SACHET requests, shares duplicate in-flight work and bounds usage.        |
+| [Verification](../src/server/verification.ts)            | Compares claims with official records and returns the evidence or an unconfirmed reason.                |
 
 The standalone Node server and Vercel function both use the same [runtime composition](../src/server/runtime.ts). Billing-disabled credentials stay in the server environment.
 

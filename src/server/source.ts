@@ -1,4 +1,5 @@
 import type { Evidence } from '../shared/contracts.js';
+import { namesDistrict } from '../shared/districts.js';
 import { HTTP } from './http-status.js';
 import { warn } from './lib/logger.js';
 import { capLinks, currentNotices, feedUrl, parseCap } from './cap.js';
@@ -15,14 +16,9 @@ export interface SourceSnapshot {
   notices: Evidence[];
 }
 
-function linkedDistrict(entry: string, district: string): boolean {
-  const normalize = (value: string) => value.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, ' ');
-  return ` ${normalize(entry)} `.includes(` ${normalize(district)} `);
-}
-
 function candidateLinks(listing: string, district: string): string[] {
   const blocks = listing.split(/<item\b|<div class="Snippet"[^>]*>|<\/dd>/iu);
-  const relevant = blocks.filter((block) => linkedDistrict(block, district)).flatMap(capLinks);
+  const relevant = blocks.filter((block) => namesDistrict(block, district)).flatMap(capLinks);
   return [...new Set([...relevant, ...capLinks(listing)])].slice(0, documentLimit);
 }
 
